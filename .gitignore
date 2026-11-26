@@ -1,0 +1,19 @@
+# окружение
+.venv/
+venv/
+.env
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# артефакты курсовой
+messages.csv
+encrypt_result.txt
+decrypt_result.txt
+*.log
+
+# IDE
+.vscode/
