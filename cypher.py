@@ -12,9 +12,10 @@ RING = (
     + " "
 )
 
+
 def encrypt(text, sid=70212446):
     """Шифрует text сдвигом sid % 11 вправо.
-       Cимволы вне кольца возвращаются без изменений."""
+       Символы вне кольца возвращаются без изменений."""
     shift = sid % 11
     parts = []
     for ch in text:
@@ -29,7 +30,8 @@ def encrypt(text, sid=70212446):
 
 
 def decrypt(text, sid=70212446):
-    """Расшифровывает text сдвигом sid % 11 влево."""
+    """Расшифровывает text сдвигом sid % 11 влево.
+       Cимволы вне кольца возвращаются без изменений."""
     shift = sid % 11
     parts = []
     for ch in text:
@@ -41,6 +43,7 @@ def decrypt(text, sid=70212446):
             parts.append(RING[j])
     result = "".join(parts)
     return result
+
 
 if __name__ == "__main__":
     base = Path(__file__).parent
@@ -60,4 +63,3 @@ if __name__ == "__main__":
             result = decrypt(clean_line)
             dst.write(result + "\n")
             print(result)
-    
