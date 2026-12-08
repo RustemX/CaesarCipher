@@ -62,8 +62,8 @@ class App:
 
         bad = find_invalid_line(raw_lines)
         if bad is not None:
-            self.set_status(f"файл содержит недопустимые \
-                символы на строке №{bad}")
+            self.set_status(
+                f"файл содержит недопустимые символы на строке №{bad}")
             return
 
         self.lines = [cypher.decrypt(line) for line in raw_lines]
