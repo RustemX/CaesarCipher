@@ -46,21 +46,24 @@ class App:
         path = filedialog.askopenfilename(parent=self.root,
                                           initialdir=Path(__file__).parent,
                                           initialfile="encrypt.txt",
-                                          filetypes=[("Текстовые файлы", "*.txt"), ("Все файлы", "*.*")],)
+                                          filetypes=[
+                                              ("Текстовые файлы", "*.txt"),
+                                              ("Все файлы", "*.*")],)
         if not path:
             return
-        
+
         try:
             text = Path(path).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             self.set_status("не удалось открыть файл")
             return
-        
+
         raw_lines = text.splitlines()
-        
+
         bad = find_invalid_line(raw_lines)
         if bad is not None:
-            self.set_status(f"файл содержит недопустимые символы на строке №{bad}")
+            self.set_status(f"файл содержит недопустимые \
+                символы на строке №{bad}")
             return
 
         self.lines = [cypher.decrypt(line) for line in raw_lines]
@@ -81,6 +84,7 @@ class App:
         self.output_window.insert("1.0", "\n".join(self.lines))
         self.output_window.configure(state="disabled")
 
+
 def find_invalid_line(lines):
     allowed = set(cypher.RING)
     for number, line in enumerate(lines, start=1):
@@ -88,6 +92,7 @@ def find_invalid_line(lines):
         if unnecessary:
             return number
     return None
+
 
 def main():
     root = tk.Tk()
