@@ -1,5 +1,7 @@
 import tkinter as tk
 import cypher
+from pathlib import Path
+from tkinter import filedialog
 
 
 class App:
@@ -41,12 +43,51 @@ class App:
         self.status.grid(row=8, column=0, columnspan=2, sticky="ew")
 
     def load_file(self):
-        ...
+        path = filedialog.askopenfilename(parent=self.root,
+                                          initialdir=Path(__file__).parent,
+                                          initialfile="encrypt.txt",
+                                          filetypes=[("Текстовые файлы", "*.txt"), ("Все файлы", "*.*")],)
+        if not path:
+            return
+        
+        try:
+            text = Path(path).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            self.set_status("не удалось открыть файл")
+            return
+        
+        raw_lines = text.splitlines()
+        
+        bad = find_invalid_line(raw_lines)
+        if bad is not None:
+            self.set_status(f"файл содержит недопустимые символы на строке №{bad}")
+            return
+
+        self.lines = [cypher.decrypt(line) for line in raw_lines]
+        self.current_path = path
+        self.show_lines()
+        self.set_status(f"загружено {len(self.lines)} строк")
 
     def save_file(self):
         ...
     # add_line, save_file — позже
 
+    def set_status(self, text):
+        self.status.config(text=text)
+
+    def show_lines(self):
+        self.output_window.configure(state="normal")
+        self.output_window.delete("1.0", "end")
+        self.output_window.insert("1.0", "\n".join(self.lines))
+        self.output_window.configure(state="disabled")
+
+def find_invalid_line(lines):
+    allowed = set(cypher.RING)
+    for number, line in enumerate(lines, start=1):
+        unnecessary = set(line) - allowed
+        if unnecessary:
+            return number
+    return None
 
 def main():
     root = tk.Tk()
